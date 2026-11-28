@@ -10,3 +10,8 @@ packages:
     file: packages/va_board_2.7.yaml
     vars:
       devicename: ${devicename}
+
+# USB-OTG host and USB_SERIAL_JTAG share the native USB pins.
+# Keep debug logging on UART0 while testing USB audio.
+logger:
+  hardware_uart: UART0
