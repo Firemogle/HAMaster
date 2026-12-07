@@ -99,7 +99,7 @@ micro_wake_word:
               then:
                 - media_player.stop:
                     id: ${devicename}_media
-                    announcement: true;
+                    announcement: true
     - light.turn_on:
         id: ${devicename}_status
         brightness: 50%
