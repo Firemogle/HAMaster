@@ -111,7 +111,7 @@ script:
               color_name: blue
               brightness: 255
             target:
-              entity_id: light.front_light2_level_light_color_on_off
+              entity_id: light.front_light1_level_light_color_on_off
 
           - continue_on_error: true
             service: script.turn_on
