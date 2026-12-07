@@ -26,7 +26,7 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret OTA_PW
+    encryption:
 
 packages:
   string_light: !include 
@@ -61,7 +61,7 @@ packages:
       start: 21
       end: 70
       
-
+      
 light:
   - id: !extend tree_body
     segments:
