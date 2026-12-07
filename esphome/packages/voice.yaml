@@ -8,6 +8,10 @@ voice_assistant:
   id: va
   microphone: external_mic
   media_player: ${devicename}_media
+  micro_wake_word: mww
+  wake_word_audio:
+    buffer_duration: 1500ms
+    timeout: 2s
   use_wake_word: false
   noise_suppression_level: 2
   auto_gain: 31 dbfs
@@ -15,11 +19,16 @@ voice_assistant:
   on_client_connected:
     - lambda: id(init_in_progress) = true;
     - script.execute: control_leds
+    - lambda: |-
+        id(okay_nabu).set_probability_cutoff(
+          id(va).is_wake_word_audio_active() ? 102 : 217
+        );
     - micro_wake_word.start:
     - lambda: id(init_in_progress) = false;
     - lambda: id(voice_assistant_phase) = ${voice_assist_idle_phase_id};
     - script.execute: control_leds
   on_client_disconnected:
+    - lambda: id(okay_nabu).set_probability_cutoff(217);
     - voice_assistant.stop:
   on_start:
     - mixer_speaker.apply_ducking:
@@ -68,11 +77,15 @@ voice_assistant:
     - script.execute: control_leds
 
 micro_wake_word:
+  id: mww
   microphone: external_mic
   models:
     - model: okay_nabu
-  vad:
+      id: okay_nabu
   on_wake_word_detected:
+    # Start immediately so the buffered wake-word audio is included.
+    - voice_assistant.start:
+        wake_word: !lambda return wake_word;
     - if:
         condition:
           switch.is_on: timer_ringing
@@ -86,10 +99,7 @@ micro_wake_word:
               then:
                 - media_player.stop:
                     id: ${devicename}_media
-                    announcement: true
-              else:
-                - voice_assistant.start:
-                    wake_word: !lambda return wake_word;
+                    announcement: true;
     - light.turn_on:
         id: ${devicename}_status
         brightness: 50%
