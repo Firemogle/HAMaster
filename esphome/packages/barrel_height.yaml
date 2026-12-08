@@ -1,0 +1,67 @@
+# Reusable 4–20 mA liquid-level sensor package.
+# Pass "name" through the package vars when including this file.
+#
+# The INA219 reads the 4–20 mA output directly. No current filters are applied.
+# Assumes a standard INA219 module with a 0.1 ohm shunt at I2C address 0x40.
+
+sensor:
+  - platform: ina219
+    address: 0x40
+    shunt_resistance: 0.1 ohm
+    max_voltage: 5V
+    max_current: 100mA
+    current:
+      name: "${name} Barrel Current"
+      id: ${name}_barrel_current
+      unit_of_measurement: "A"
+      accuracy_decimals: 4
+      internal: true
+    update_interval: 5s
+
+  # The probe datasheet specifies 4 mA = 0 m and 20 mA = 5 m.
+  # Convert the 0–5 m probe range to inches, then cap it to the barrel's
+  # 40.55 in usable height.
+  - platform: template
+    name: "${name} Barrel Height"
+    id: ${name}_barrel_height
+    device_class: distance
+    state_class: measurement
+    unit_of_measurement: "in"
+    accuracy_decimals: 1
+    update_interval: 5s
+    lambda: |-
+      const float current_ma = id(${name}_barrel_current).state * 1000.0f;
+      if (isnan(current_ma) || current_ma < 3.5f || current_ma > 21.5f) {
+        return {};
+      }
+      const float height_in = ((current_ma - 4.0f) / 16.0f) * 196.8504f;
+      return std::clamp(height_in, 0.0f, 40.55f);
+
+  - platform: template
+    name: "${name} Barrel Percentage"
+    id: ${name}_barrel_percentage
+    state_class: measurement
+    unit_of_measurement: "%"
+    accuracy_decimals: 1
+    update_interval: 5s
+    lambda: |-
+      const float height_in = id(${name}_barrel_height).state;
+      if (isnan(height_in)) {
+        return {};
+      }
+      return (height_in / 40.55f) * 100.0f;
+
+  - platform: template
+    name: "${name} Barrel Volume"
+    id: ${name}_barrel_volume
+    device_class: volume_storage
+    state_class: measurement
+    unit_of_measurement: "gal"
+    accuracy_decimals: 1
+    update_interval: 5s
+    lambda: |-
+      const float percentage = id(${name}_barrel_percentage).state;
+      if (isnan(percentage)) {
+        return {};
+      }
+      return percentage;  // 100-gallon barrel: 1 gallon per percentage point.
