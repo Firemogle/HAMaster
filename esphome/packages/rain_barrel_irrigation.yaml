@@ -1,5 +1,10 @@
 packages:
   valve_remote_master: !include valve_remote_master.yaml
+  barrel_height: !include
+    file: barrel_height.yaml
+    vars:
+      name: rainbarrel
+      count: "1"  # Number of identical barrels connected in parallel
 
 sprinkler:
   - id: back_irr
@@ -57,43 +62,7 @@ sprinkler:
         pump_switch_id: irr_main_pump
 
 
-ads1115:
-  - address: 0x48
 sensor:
-  - platform: ads1115
-    device_class: "pressure"
-    unit_of_measurement: "psi"
-    multiplexer: 'A0_GND'
-    gain: 6.144
-    sample_rate: 16
-    name: "Tank Pressure Raw"
-    id: tank_press
-    update_interval: 5s
-    filters:
-      - calibrate_linear:
-          - 0.5 -> 0.0
-          - 2.5 -> 2.5
-          - 4.5 -> 5
-      - sliding_window_moving_average:
-          window_size: 56
-          send_every: 28
-  - platform: template
-    name: "Tank Height"
-    id: tank_h
-    device_class: "distance"
-    unit_of_measurement: "in"        
-    lambda: return (id(tank_press).state * 27.7076);
-  - platform: template
-    name: "Tank Volume"
-    id: tank_vol
-    unit_of_measurement: "gal"
-    lambda: return (4 * id(tank_per).state);
-    device_class: volume_storage
-  - platform: template
-    name: "Tank Percentage"
-    lambda: return (100 * id(tank_h).state / 40.55);
-    id: tank_per
-    unit_of_measurement: "%"
   - platform: pulse_counter
     pin: GPIO18
     unit_of_measurement: 'gallon/min'
