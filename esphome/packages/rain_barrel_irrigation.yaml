@@ -4,7 +4,7 @@ packages:
     file: barrel_height.yaml
     vars:
       name: rainbarrel
-      count: "1"  # Number of identical barrels connected in parallel
+      count: "4"  # Number of identical barrels connected in parallel
 
 sprinkler:
   - id: back_irr
