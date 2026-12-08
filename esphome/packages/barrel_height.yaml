@@ -35,7 +35,9 @@ sensor:
         return {};
       }
       const float height_in = ((current_ma - 4.0f) / 16.0f) * 196.8504f;
-      return std::clamp(height_in, 0.0f, 40.55f);
+      if (height_in < 0.0f) return 0.0f;
+      if (height_in > 40.55f) return 40.55f;
+      return height_in;
 
   - platform: template
     name: "${name} Barrel Percentage"
