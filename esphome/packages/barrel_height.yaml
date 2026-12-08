@@ -1,5 +1,5 @@
 # Reusable 4–20 mA liquid-level sensor package.
-# Pass "name" through the package vars when including this file.
+# Pass "name" and "count" through the package vars when including this file.
 #
 # The INA219 reads the 4–20 mA output directly. No current filters are applied.
 # Assumes a standard INA219 module with a 0.1 ohm shunt at I2C address 0x40.
@@ -66,4 +66,4 @@ sensor:
       if (isnan(percentage)) {
         return {};
       }
-      return percentage;  // 100-gallon barrel: 1 gallon per percentage point.
+      return percentage * ${count};  // Total gallons across all parallel barrels.
