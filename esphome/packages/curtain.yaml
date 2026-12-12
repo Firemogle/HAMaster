@@ -20,14 +20,22 @@ sensor:
           min_value: 0
           max_value: 1
     lambda: |-
-      return (id(curtain_${index}_${motor}_sensor).state - id(curtain_${index}_${motor}_min).state) / (id(curtain_${index}_${motor}_max).state - id(curtain_${index}_${motor}_min).state);
+      const float distance = id(curtain_${index}_${motor}_sensor).state;
+      const float minimum = id(curtain_${index}_${motor}_min).state;
+      const float maximum = id(curtain_${index}_${motor}_max).state;
+      if (isnan(distance) || isnan(minimum) || isnan(maximum) || maximum <= minimum) {
+        return {};
+      }
+      return (distance - minimum) / (maximum - minimum);
 
 binary_sensor:
   - platform: template
     name: curtain_${index}_${motor}_closed
     id: curtain_${index}_${motor}_closed
     lambda: |-
-      if (id(curtain_${index}_${motor}_percent).state > 0.98) {
+      const float position = id(curtain_${index}_${motor}_percent).state;
+      if (isnan(position)) return false;
+      if (position > 0.98) {
         return true;
       } else {
         return false;
@@ -36,7 +44,9 @@ binary_sensor:
     name: curtain_${index}_${motor}_open
     id: curtain_${index}_${motor}_open
     lambda: |-
-      if (id(curtain_${index}_${motor}_percent).state < 0.02) {
+      const float position = id(curtain_${index}_${motor}_percent).state;
+      if (isnan(position)) return false;
+      if (position < 0.02) {
         return true;
       } else {
         return false;
@@ -76,7 +86,9 @@ cover:
       - delay: 0.5s
       - switch.turn_on: mot${motor}go${index}
       - wait_until:
-          binary_sensor.is_on: curtain_${index}_${motor}_closed
+          condition:
+            binary_sensor.is_on: curtain_${index}_${motor}_closed
+          timeout: 60s
       - switch.turn_off: mot${motor}go${index}
       - switch.turn_off: mot${motor}back${index}
 
@@ -85,7 +97,9 @@ cover:
       - delay: 0.5s
       - switch.turn_on: mot${motor}back${index}
       - wait_until:
-          binary_sensor.is_on: curtain_${index}_${motor}_open
+          condition:
+            binary_sensor.is_on: curtain_${index}_${motor}_open
+          timeout: 60s
       - switch.turn_off: mot${motor}go${index}
       - switch.turn_off: mot${motor}back${index}
 
