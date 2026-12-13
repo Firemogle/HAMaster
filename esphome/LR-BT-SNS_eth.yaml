@@ -47,80 +47,12 @@ packages:
       name: tree_string
       parent: yard_string
       start: 50
-      end: 69
-  string_tree_meteoe: !include 
-    file: packages/partition_light.yaml
-    vars:
-      name: tree_meteor
-      parent: yard_string
-      start: 70
-      end: 79
+      end: 1199
       
 
 light:
   - id: !extend yard_string
     use_dma: false
-  - id: !extend tree_string
-    segments:
-      - id: yard_string
-        from: 80
-        to: 99
-      - id: yard_string
-        from: 110
-        to: 129
-      - id: yard_string
-        from: 140
-        to: 159
-      - id: yard_string
-        from: 170
-        to: 189
-      - id: yard_string
-        from: 200
-        to: 219
-      - id: yard_string
-        from: 230
-        to: 249
-      - id: yard_string
-        from: 260
-        to: 279
-      - id: yard_string
-        from: 290
-        to: 309
-      - id: yard_string
-        from: 320
-        to: 339
-      - id: yard_string
-        from: 350
-        to: 1199
-  - id: !extend tree_meteor
-    segments:
-      - id: yard_string
-        from: 100
-        to: 109
-      - id: yard_string
-        from: 130
-        to: 139
-      - id: yard_string
-        from: 160
-        to: 169
-      - id: yard_string
-        from: 190
-        to: 199
-      - id: yard_string
-        from: 220
-        to: 229
-      - id: yard_string
-        from: 250
-        to: 259
-      - id: yard_string
-        from: 280
-        to: 289
-      - id: yard_string
-        from: 310
-        to: 319
-      - id: yard_string
-        from: 340
-        to: 349
 
 esphome:
   name: lr-bt-sns
