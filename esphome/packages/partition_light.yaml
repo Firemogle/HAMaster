@@ -13,6 +13,7 @@ light:
         from: ${start}
         to: ${end}
     effects:
+      - wled:
       - addressable_twinkle:
           name: Twinkle
           twinkle_probability: 25%
