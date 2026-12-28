@@ -26,6 +26,10 @@ homeassistant:
         
 default_config:
 
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 192.168.2.23
 
 alarm_control_panel:
   - platform: manual
@@ -53,8 +57,6 @@ lovelace:
 #Initial config to move zigbee to main install 
 zha:
   database_path: /config/zigbee.db
-  #enable_quirks: true
-  #custom_quirks_path: /config/custom_zha_quirks/
   
 logger:
   default: warning
