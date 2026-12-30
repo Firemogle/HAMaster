@@ -125,6 +125,9 @@ automation:
       - condition: state
         entity_id: binary_sensor.house_boot_complete
         state: 'on'
+      - condition: state
+        entity_id: binary_sensor.smoke_alarm_monitor
+        state: 'off'
     mode: queued
     max: 25
     trigger:
@@ -166,6 +169,9 @@ automation:
       - condition: state
         entity_id: binary_sensor.house_boot_complete
         state: 'on'
+      - condition: state
+        entity_id: binary_sensor.smoke_alarm_monitor
+        state: 'off'
     trigger:
     - entity_id: binary_sensor.hvac_fan_req
       platform: state
@@ -181,11 +187,60 @@ automation:
       service: climate.set_fan_mode
 
 
+  - id: 'house_hvac_smoke_interlock'
+    alias: house_hvac_smoke_interlock
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.smoke_alarm_monitor
+      - platform: homeassistant
+        event: start
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.smoke_alarm_monitor
+                state: 'on'
+            sequence:
+              - parallel:
+                  - sequence:
+                      - service: climate.set_hvac_mode
+                        target:
+                          entity_id: climate.hvac_local
+                        data:
+                          hvac_mode: 'off'
+                        continue_on_error: true
+                  - sequence:
+                      - service: climate.set_fan_mode
+                        target:
+                          entity_id: climate.hvac_local
+                        data:
+                          fan_mode: 'Auto low'
+                        continue_on_error: true
+                  - sequence:
+                      - service: humidifier.turn_off
+                        target:
+                          entity_id: humidifier.house
+                        continue_on_error: true
+              - service: automation.turn_off
+                target:
+                  entity_id: automation.house_booster_on
+        default:
+          - service: automation.turn_on
+            target:
+              entity_id: automation.house_booster_on
+          - service: script.turn_on
+            target:
+              entity_id: script.hvac_run_stop_uni
+
 
 script:
   hvac_run_stop_uni:
     alias: HVAC Run Stop (Unified)
     sequence:
+      - condition: state
+        entity_id: binary_sensor.smoke_alarm_monitor
+        state: 'off'
       # Set HVAC Mode
       - choose:
           - conditions:
@@ -337,5 +392,3 @@ script:
           - service: humidifier.turn_off
             target:
               entity_id: humidifier.house
-
-
