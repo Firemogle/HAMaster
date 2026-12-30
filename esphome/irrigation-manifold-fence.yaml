@@ -64,6 +64,9 @@ binary_sensor:
     provider: rainbarrel
     name: "Fence Manifold Master Link"
     id: master_link_status
+    on_release:
+      then:
+        - switch.turn_off: fence_valve
 
   - platform: template
     id: tx_fence_state
