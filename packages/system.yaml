@@ -446,7 +446,7 @@ automation:
                 target:
                   entity_id: alarm_control_panel.abode_alarm
               - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'disarmed') }}"
-                timeout: "00:00:15"
+                timeout: "00:00:02"
                 continue_on_timeout: true
               - if:
                   - condition: template
@@ -456,7 +456,17 @@ automation:
                     target:
                       entity_id: alarm_control_panel.abode_alarm
                   - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'disarmed') }}"
-                    timeout: "00:00:15"
+                    timeout: "00:00:02"
+                    continue_on_timeout: true
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'disarmed') }}"
+                then:
+                  - service: alarm_control_panel.alarm_disarm
+                    target:
+                      entity_id: alarm_control_panel.abode_alarm
+                  - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'disarmed') }}"
+                    timeout: "00:00:02"
                     continue_on_timeout: true
               - if:
                   - condition: template
@@ -475,7 +485,7 @@ automation:
                 target:
                   entity_id: alarm_control_panel.abode_alarm
               - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'armed_away') }}"
-                timeout: "00:00:15"
+                timeout: "00:00:02"
                 continue_on_timeout: true
               - if:
                   - condition: template
@@ -485,7 +495,17 @@ automation:
                     target:
                       entity_id: alarm_control_panel.abode_alarm
                   - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'armed_away') }}"
-                    timeout: "00:00:15"
+                    timeout: "00:00:02"
+                    continue_on_timeout: true
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'armed_away') }}"
+                then:
+                  - service: alarm_control_panel.alarm_arm_away
+                    target:
+                      entity_id: alarm_control_panel.abode_alarm
+                  - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'armed_away') }}"
+                    timeout: "00:00:02"
                     continue_on_timeout: true
               - if:
                   - condition: template
@@ -504,7 +524,7 @@ automation:
                 target:
                   entity_id: alarm_control_panel.abode_alarm
               - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'armed_home') }}"
-                timeout: "00:00:15"
+                timeout: "00:00:02"
                 continue_on_timeout: true
               - if:
                   - condition: template
@@ -514,7 +534,17 @@ automation:
                     target:
                       entity_id: alarm_control_panel.abode_alarm
                   - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'armed_home') }}"
-                    timeout: "00:00:15"
+                    timeout: "00:00:02"
+                    continue_on_timeout: true
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'armed_home') }}"
+                then:
+                  - service: alarm_control_panel.alarm_arm_home
+                    target:
+                      entity_id: alarm_control_panel.abode_alarm
+                  - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'armed_home') }}"
+                    timeout: "00:00:02"
                     continue_on_timeout: true
               - if:
                   - condition: template
