@@ -368,125 +368,161 @@ automation:
                 target:
                   entity_id: script.xmas_light_inside            
 
-  - id: update_abode_disarmed
-    alias: update_abode_disarmed
+  - id: sync_abode_home_assistant_alarm
+    alias: Sync Abode and Home Assistant alarm states
+    mode: queued
+    max: 10
+    trigger:
+      - platform: state
+        entity_id: alarm_control_panel.abode_alarm
+        to: 'disarmed'
+        id: abode_disarmed
+      - platform: state
+        entity_id: alarm_control_panel.abode_alarm
+        to: 'armed_away'
+        id: abode_armed_away
+      - platform: state
+        entity_id: alarm_control_panel.abode_alarm
+        to: 'armed_home'
+        id: abode_armed_home
+      - platform: state
+        entity_id: alarm_control_panel.alarm_panel
+        to: 'disarmed'
+        id: ha_disarmed
+      - platform: state
+        entity_id: alarm_control_panel.alarm_panel
+        to: 'armed_away'
+        id: ha_armed_away
+      - platform: state
+        entity_id: alarm_control_panel.alarm_panel
+        to: 'armed_home'
+        id: ha_armed_home
     condition:
       - condition: state
         entity_id: binary_sensor.house_boot_complete
         state: 'on'
-      - condition: not
-        conditions:
-          - condition: state
-            entity_id: alarm_control_panel.alarm_panel
-            state: 'disarmed'
-    trigger:
-      platform: state
-      entity_id: alarm_control_panel.abode_alarm
-      to: 'disarmed'
     action:
-      service: alarm_control_panel.alarm_disarm
-      entity_id: alarm_control_panel.alarm_panel
-      data:
-        code: !secret alarmcode
-      
-  - id: update_from_abode_disarmed
-    alias: update_from_abode_disarmed
-    condition:
-      - condition: state
-        entity_id: binary_sensor.house_boot_complete
-        state: 'on'
-      - condition: not
-        conditions:
-          - condition: state
-            entity_id: alarm_control_panel.abode_alarm
-            state: 'disarmed'
-    trigger:
-      platform: state
-      entity_id: alarm_control_panel.alarm_panel
-      to: 'disarmed'
-    action:
-      service: alarm_control_panel.alarm_disarm
-      entity_id: alarm_control_panel.abode_alarm
-      
-  - id: update_abode_armed_away
-    alias: update_abode_armed_away
-    condition:
-      - condition: state
-        entity_id: binary_sensor.house_boot_complete
-        state: 'on'
-      - condition: not
-        conditions:
-          - condition: state
-            entity_id: alarm_control_panel.alarm_panel
-            state: 'armed_away'
-    trigger:
-      platform: state
-      entity_id: alarm_control_panel.abode_alarm
-      to: 'armed_away'
-    action:
-      service: alarm_control_panel.alarm_arm_away
-      entity_id: alarm_control_panel.alarm_panel
-      data:
-        code: !secret alarmcode
-      
-  - id: update_from_abode_armed_away
-    alias: update_from_abode_armed_away
-    condition:
-      - condition: state
-        entity_id: binary_sensor.house_boot_complete
-        state: 'on'
-      - condition: not
-        conditions:
-          - condition: state
-            entity_id: alarm_control_panel.abode_alarm
-            state: 'armed_away'
-    trigger:
-      platform: state
-      entity_id: alarm_control_panel.alarm_panel
-      to: 'armed_away'
-    action:
-      service: alarm_control_panel.alarm_arm_away
-      entity_id: alarm_control_panel.abode_alarm
-      
-  - id: update_abode_armed_home
-    alias: update_abode_armed_home
-    condition:
-      - condition: state
-        entity_id: binary_sensor.house_boot_complete
-        state: 'on'
-      - condition: not
-        conditions:
-          - condition: state
-            entity_id: alarm_control_panel.alarm_panel
-            state: 'armed_home'
-    trigger:
-      platform: state
-      entity_id: alarm_control_panel.abode_alarm
-      to: 'armed_home'
-    action:
-      service: alarm_control_panel.alarm_arm_home
-      entity_id: alarm_control_panel.alarm_panel
-      data:
-        code: !secret alarmcode
-      
-  - id: update_from_abode_armed_home
-    alias: update_from_abode_armed_home
-    condition:
-      - condition: state
-        entity_id: binary_sensor.house_boot_complete
-        state: 'on'
-      - condition: not
-        conditions:
-          - condition: state
-            entity_id: alarm_control_panel.abode_alarm
-            state: 'armed_home'
-    trigger:
-      platform: state
-      entity_id: alarm_control_panel.alarm_panel
-      to: 'armed_home'
-    action:
-      service: alarm_control_panel.alarm_arm_home
-      entity_id: alarm_control_panel.abode_alarm
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: abode_disarmed
+              - condition: template
+                value_template: "{{ not is_state('alarm_control_panel.alarm_panel', 'disarmed') }}"
+            sequence:
+              - service: alarm_control_panel.alarm_disarm
+                target:
+                  entity_id: alarm_control_panel.alarm_panel
+                data:
+                  code: !secret alarmcode
+          - conditions:
+              - condition: trigger
+                id: abode_armed_away
+              - condition: template
+                value_template: "{{ not is_state('alarm_control_panel.alarm_panel', 'armed_away') }}"
+            sequence:
+              - service: alarm_control_panel.alarm_arm_away
+                target:
+                  entity_id: alarm_control_panel.alarm_panel
+                data:
+                  code: !secret alarmcode
+          - conditions:
+              - condition: trigger
+                id: abode_armed_home
+              - condition: template
+                value_template: "{{ not is_state('alarm_control_panel.alarm_panel', 'armed_home') }}"
+            sequence:
+              - service: alarm_control_panel.alarm_arm_home
+                target:
+                  entity_id: alarm_control_panel.alarm_panel
+                data:
+                  code: !secret alarmcode
+          - conditions:
+              - condition: trigger
+                id: ha_disarmed
+              - condition: template
+                value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'disarmed') }}"
+            sequence:
+              - service: alarm_control_panel.alarm_disarm
+                target:
+                  entity_id: alarm_control_panel.abode_alarm
+              - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'disarmed') }}"
+                timeout: "00:00:15"
+                continue_on_timeout: true
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'disarmed') }}"
+                then:
+                  - service: alarm_control_panel.alarm_disarm
+                    target:
+                      entity_id: alarm_control_panel.abode_alarm
+                  - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'disarmed') }}"
+                    timeout: "00:00:15"
+                    continue_on_timeout: true
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'disarmed') }}"
+                then:
+                  - service: notify.group_notify
+                    data:
+                      message: "Home Assistant disarmed, but Abode did not confirm the disarmed state after two attempts."
+          - conditions:
+              - condition: trigger
+                id: ha_armed_away
+              - condition: template
+                value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'armed_away') }}"
+            sequence:
+              - service: alarm_control_panel.alarm_arm_away
+                target:
+                  entity_id: alarm_control_panel.abode_alarm
+              - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'armed_away') }}"
+                timeout: "00:00:15"
+                continue_on_timeout: true
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'armed_away') }}"
+                then:
+                  - service: alarm_control_panel.alarm_arm_away
+                    target:
+                      entity_id: alarm_control_panel.abode_alarm
+                  - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'armed_away') }}"
+                    timeout: "00:00:15"
+                    continue_on_timeout: true
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'armed_away') }}"
+                then:
+                  - service: notify.group_notify
+                    data:
+                      message: "Home Assistant armed away, but Abode did not confirm the armed-away state after two attempts."
+          - conditions:
+              - condition: trigger
+                id: ha_armed_home
+              - condition: template
+                value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'armed_home') }}"
+            sequence:
+              - service: alarm_control_panel.alarm_arm_home
+                target:
+                  entity_id: alarm_control_panel.abode_alarm
+              - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'armed_home') }}"
+                timeout: "00:00:15"
+                continue_on_timeout: true
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'armed_home') }}"
+                then:
+                  - service: alarm_control_panel.alarm_arm_home
+                    target:
+                      entity_id: alarm_control_panel.abode_alarm
+                  - wait_template: "{{ is_state('alarm_control_panel.abode_alarm', 'armed_home') }}"
+                    timeout: "00:00:15"
+                    continue_on_timeout: true
+              - if:
+                  - condition: template
+                    value_template: "{{ not is_state('alarm_control_panel.abode_alarm', 'armed_home') }}"
+                then:
+                  - service: notify.group_notify
+                    data:
+                      message: "Home Assistant armed home, but Abode did not confirm the armed-home state after two attempts."
 
 script:
   update_all_esphome_devices:
